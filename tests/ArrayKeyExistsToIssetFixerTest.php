@@ -112,6 +112,35 @@ final class ArrayKeyExistsToIssetFixerTest extends AbstractFixerTestCase
 				PHP,
 		];
 
+		yield 'trailing comma' => [
+			<<<'PHP'
+				<?php
+
+				isset($array['foo']);
+				PHP,
+			<<<'PHP'
+				<?php
+
+				array_key_exists('foo', $array,);
+				PHP,
+		];
+
+		yield 'extra argument is not rewritten' => [
+			<<<'PHP'
+				<?php
+
+				array_key_exists($key, $data, $strict);
+				PHP,
+		];
+
+		yield 'missing array argument is not rewritten' => [
+			<<<'PHP'
+				<?php
+
+				array_key_exists($key);
+				PHP,
+		];
+
 		yield 'already fixed' => [
 			<<<'PHP'
 				<?php

@@ -222,6 +222,7 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 	{
 		$depth = 0;
 		$comma = null;
+		$extra_comma = false;
 		$end = null;
 
 		$key_start = null;
@@ -240,13 +241,19 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 			}
 
 			if ($depth === 0 && $content === ',') {
-				if ($comma !== null) {
+				if ($comma === null) {
+					$comma = $i;
+				} elseif ($extra_comma) {
 					return null;
+				} else {
+					$extra_comma = true;
 				}
 
-				$comma = $i;
-
 				continue;
+			}
+
+			if ($extra_comma && !$token->isWhitespace()) {
+				return null;
 			}
 
 			// Track the argument bounds during the same scan that finds the
