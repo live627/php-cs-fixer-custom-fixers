@@ -143,6 +143,10 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 				continue;
 			}
 
+			$argument_starts = array_keys($args['arguments']);
+			$key_start = $argument_starts[0];
+			$array_start = $argument_starts[1];
+
 			// Build: isset(<array-expression>[<key-expression>])
 			$replacement_tokens = [
 				new Token([T_ISSET, 'isset']),
@@ -150,14 +154,14 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 			];
 
 			// Copy the second argument (array expression).
-			for ($i = $args['array_start']; $i <= $args['array_end']; ++$i) {
+			for ($i = $array_start; $i <= $args['arguments'][$array_start]; ++$i) {
 				$replacement_tokens[] = $tokens[$i];
 			}
 
 			$replacement_tokens[] = new Token('[');
 
 			// Copy the first argument (key expression).
-			for ($i = $args['key_start']; $i <= $args['key_end']; ++$i) {
+			for ($i = $key_start; $i <= $args['arguments'][$key_start]; ++$i) {
 				$replacement_tokens[] = $tokens[$i];
 			}
 
@@ -182,9 +186,8 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 	}
 
 	/**
-	 * Finds the top-level comma separating the arguments of an
-	 * array_key_exists() call and returns the boundaries of both arguments
-	 * and its closing parenthesis.
+	 * Finds the arguments and closing parenthesis of an array_key_exists()
+	 * call.
 	 *
 	 * This allows us to correctly split:
 	 *
@@ -194,78 +197,56 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 	 *
 	 *     array_key_exists(foo($a, $b), $array)
 	 *
-	 * This method also tracks the first and last non-whitespace tokens of
-	 * each argument while scanning.  Doing so avoids multiple calls to
-	 * Tokens::getNextMeaningfulToken() and Tokens::getPrevMeaningfulToken(),
-	 * reducing the number of token stream traversals required to build the
-	 * replacement expression.
-	 *
-	 * Example:
-	 *
-	 *     array_key_exists($key, $data)
-	 *                      ^----^ keyStart/keyEnd
-	 *                            ^-----^ arrayStart/arrayEnd
+	 * Argument boundaries use the same start-index-to-end-index format as
+	 * ArgumentsAnalyzer::getArguments(), with surrounding whitespace omitted.
 	 *
 	 * @param Tokens $tokens Token collection.
 	 * @param int $start First token inside the argument list.
 	 *
 	 * @return array{
-	 *     key_start: int,
-	 *     key_end: int,
-	 *     array_start: int,
-	 *     array_end: int,
+	 *     arguments: array<int, int>,
 	 *     end: int
-	 * }|null Returns null if the call does not have exactly two non-empty
-	 * arguments and a matching closing parenthesis.
+	 * }|null Returns null if the call does not have exactly two arguments
+	 * and a matching closing parenthesis.
 	 */
 	private function findArguments(Tokens $tokens, int $start): ?array
 	{
 		$depth = 0;
-		$comma = null;
-		$extra_comma = false;
+		$arguments = [];
+		$argument_start = null;
 		$end = null;
 
-		$key_start = null;
-		$key_end = null;
-		$array_start = null;
-		$array_end = null;
+		$argument_end = null;
 
 		for ($i = $start, $count = $tokens->count(); $i < $count; ++$i) {
 			$token = $tokens[$i];
 			$content = $token->getContent();
 
 			if ($depth === 0 && $content === ')') {
+				if ($argument_start !== null) {
+					$arguments[$argument_start] = $argument_end;
+				}
+
 				$end = $i;
 
 				break;
 			}
 
 			if ($depth === 0 && $content === ',') {
-				if ($comma === null) {
-					$comma = $i;
-				} elseif ($extra_comma) {
+				if ($argument_start === null || \count($arguments) >= 2) {
 					return null;
-				} else {
-					$extra_comma = true;
 				}
+
+				$arguments[$argument_start] = $argument_end;
+				$argument_start = null;
+				$argument_end = null;
 
 				continue;
 			}
 
-			if ($extra_comma && !$token->isWhitespace()) {
-				return null;
-			}
-
-			// Track the argument bounds during the same scan that finds the
-			// separator and closing parenthesis.
 			if (!$token->isWhitespace()) {
-				if ($comma === null) {
-					$key_start ??= $i;
-					$key_end = $i;
-				} else {
-					$array_start ??= $i;
-					$array_end = $i;
-				}
+				$argument_start ??= $i;
+				$argument_end = $i;
 			}
 
 			if ($content === '(' || $content === '[' || $content === '{') {
@@ -275,15 +256,12 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 			}
 		}
 
-		if ($comma === null || $end === null || $key_start === null || $array_start === null) {
+		if ($end === null || \count($arguments) !== 2) {
 			return null;
 		}
 
 		return [
-			'key_start' => $key_start,
-			'key_end' => $key_end,
-			'array_start' => $array_start,
-			'array_end' => $array_end,
+			'arguments' => $arguments,
 			'end' => $end,
 		];
 	}
