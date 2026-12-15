@@ -27,10 +27,9 @@ use PhpCsFixer\Tokenizer\Tokens;
  * ```
  *
  * The fixer operates directly on the token stream and avoids generating
- * intermediate PHP code where possible. Argument boundaries are determined
- * with a single scan of the function call, allowing the replacement token
- * sequence to be assembled without repeated calls to
- * Tokens::getNextMeaningfulToken() or Tokens::getPrevMeaningfulToken().
+ * intermediate PHP code where possible. Argument boundaries and the closing
+ * parenthesis are determined with a single scan of the function call, allowing
+ * the replacement token sequence to be assembled without rescanning it.
  *
  * Nested expressions are supported for both the key and array arguments:
  *
@@ -136,11 +135,8 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 				continue;
 			}
 
-			// Find the matching closing parenthesis.
-			$close = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $open);
-
-			// Find the comma separating the two arguments.
-			$args = $this->findArguments($tokens, $open + 1, $close - 1);
+			// Find the argument boundaries and matching closing parenthesis.
+			$args = $this->findArguments($tokens, $open + 1);
 
 			// Skip malformed calls.
 			if ($args === null) {
@@ -161,7 +157,7 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 			$replacement_tokens[] = new Token('[');
 
 			// Copy the first argument (key expression).
-			for ($i = $args['key_start']; $i < $args['key_end']; ++$i) {
+			for ($i = $args['key_start']; $i <= $args['key_end']; ++$i) {
 				$replacement_tokens[] = $tokens[$i];
 			}
 
@@ -170,17 +166,12 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 
 			$replacements[] = [
 				'start' => $index,
-				'end' => $close,
+				'end' => $args['end'],
 				'tokens' => $replacement_tokens,
 			];
 
-			//
-			$index = $close + 1;
+			$index = $args['end'];
 		}
-
-		global $tt;
-
-		$tt = -hrtime(true);
 
 		// Apply replacements from the end of the file toward the beginning.
 		// This prevents earlier replacements from invalidating token indexes
@@ -188,13 +179,12 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 		foreach (array_reverse($replacements) as $replacement) {
 			$tokens->overrideRange($replacement['start'], $replacement['end'], $replacement['tokens']);
 		}
-
-		$tt += hrtime(true);
 	}
 
 	/**
 	 * Finds the top-level comma separating the arguments of an
-	 * array_key_exists() call and returns the boundaries of both arguments.
+	 * array_key_exists() call and returns the boundaries of both arguments
+	 * and its closing parenthesis.
 	 *
 	 * This allows us to correctly split:
 	 *
@@ -218,32 +208,49 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 	 *
 	 * @param Tokens $tokens Token collection.
 	 * @param int $start First token inside the argument list.
-	 * @param int $end Last token inside the argument list.
 	 *
 	 * @return array{
-	 *     comma: int,
 	 *     key_start: int,
 	 *     key_end: int,
 	 *     array_start: int,
-	 *     array_end: int
-	 * }|null Returns null if no top-level comma is found.
+	 *     array_end: int,
+	 *     end: int
+	 * }|null Returns null if the call does not have exactly two non-empty
+	 * arguments and a matching closing parenthesis.
 	 */
-	private function findArguments(Tokens $tokens, int $start, int $end): ?array
+	private function findArguments(Tokens $tokens, int $start): ?array
 	{
 		$depth = 0;
 		$comma = null;
+		$end = null;
 
 		$key_start = null;
 		$key_end = null;
 		$array_start = null;
 		$array_end = null;
 
-		for ($i = $start; $i <= $end; ++$i) {
+		for ($i = $start, $count = $tokens->count(); $i < $count; ++$i) {
 			$token = $tokens[$i];
+			$content = $token->getContent();
 
-			// Track argument boundaries while scanning so we can avoid
-			// subsequent getNextMeaningfulToken() and getPrevMeaningfulToken()
-			// calls when constructing the replacement.
+			if ($depth === 0 && $content === ')') {
+				$end = $i;
+
+				break;
+			}
+
+			if ($depth === 0 && $content === ',') {
+				if ($comma !== null) {
+					return null;
+				}
+
+				$comma = $i;
+
+				continue;
+			}
+
+			// Track the argument bounds during the same scan that finds the
+			// separator and closing parenthesis.
 			if (!$token->isWhitespace()) {
 				if ($comma === null) {
 					$key_start ??= $i;
@@ -254,27 +261,23 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 				}
 			}
 
-			$content = $token->getContent();
-
 			if ($content === '(' || $content === '[' || $content === '{') {
 				++$depth;
 			} elseif ($content === ')' || $content === ']' || $content === '}') {
 				--$depth;
-			} elseif ($depth === 0 && $content === ',') {
-				$comma = $i;
 			}
 		}
 
-		if ($comma === null) {
+		if ($comma === null || $end === null || $key_start === null || $array_start === null) {
 			return null;
 		}
 
 		return [
-			'comma' => $comma,
 			'key_start' => $key_start,
 			'key_end' => $key_end,
 			'array_start' => $array_start,
 			'array_end' => $array_end,
+			'end' => $end,
 		];
 	}
 }
