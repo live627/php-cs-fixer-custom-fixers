@@ -19,6 +19,13 @@ final class ArrayKeyExistsToIssetFixerTest extends AbstractFixerTestCase
 		$this->doTest($expected, $input);
 	}
 
+	#[DataProvider('provideFix86Cases')]
+	#[RequiresPhp('>= 8.6.0')]
+	public function testFix86(string $expected, ?string $input = null): void
+	{
+		$this->doTest($expected, $input);
+	}
+
 	/***********************
 	 * Public static methods
 	 ***********************/
@@ -149,22 +156,6 @@ final class ArrayKeyExistsToIssetFixerTest extends AbstractFixerTestCase
 				PHP,
 		];
 
-		yield 'partial application placeholder is not rewritten' => [
-			<<<'PHP'
-				<?php
-
-				$hasKey = array_key_exists(?, $array);
-				PHP,
-		];
-
-		yield 'named partial application placeholder is not rewritten' => [
-			<<<'PHP'
-				<?php
-
-				$hasKey = array_key_exists(key: ?, array: $array);
-				PHP,
-		];
-
 		yield 'already fixed' => [
 			<<<'PHP'
 				<?php
@@ -216,6 +207,28 @@ final class ArrayKeyExistsToIssetFixerTest extends AbstractFixerTestCase
 		yield 'nested commas on both sides' => [
 			"<?php\n\nisset(getArray(foo(\$a, \$b), bar(\$c, \$d))[getKey(baz(\$e, \$f), qux(\$g, \$h))]);",
 			"<?php\n\narray_key_exists(getKey(baz(\$e, \$f), qux(\$g, \$h)), getArray(foo(\$a, \$b), bar(\$c, \$d)));",
+		];
+	}
+
+	/**
+	 * @return iterable<string, array{0: string, 1?: string}>
+	 */
+	public static function provideFix86Cases(): iterable
+	{
+		yield 'partial application placeholder is not rewritten' => [
+			<<<'PHP'
+				<?php
+
+				$hasKey = array_key_exists(?, $array);
+				PHP,
+		];
+
+		yield 'named partial application placeholder is not rewritten' => [
+			<<<'PHP'
+				<?php
+
+				$hasKey = array_key_exists(key: ?, array: $array);
+				PHP,
 		];
 	}
 
