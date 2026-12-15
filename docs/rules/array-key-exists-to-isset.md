@@ -106,7 +106,7 @@ These examples are taken from the fixer's PHPUnit test cases.
 
 ## References
 
-- Class: [`Live627\PhpCsFixer\CustomFixers\ArrayKeyExistsToIssetFixer`](../src\ArrayKeyExistsToIssetFixer.php)
-  - `src\ArrayKeyExistsToIssetFixer.php`
+- Class: [`Live627\PhpCsFixer\CustomFixers\ArrayKeyExistsToIssetFixer`](../src/ArrayKeyExistsToIssetFixer.php)
+  - `src/ArrayKeyExistsToIssetFixer.php`
 - Test: [`ArrayKeyExistsToIssetFixerTest`](../tests/ArrayKeyExistsToIssetFixerTest.php)
   - `tests/ArrayKeyExistsToIssetFixerTest.php`

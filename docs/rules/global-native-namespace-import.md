@@ -376,7 +376,7 @@ These examples are taken from the fixer's PHPUnit test cases.
 
 ## References
 
-- Class: [`Live627\PhpCsFixer\CustomFixers\GlobalNativeNamespaceImportFixer`](../src\GlobalNativeNamespaceImportFixer.php)
-  - `src\GlobalNativeNamespaceImportFixer.php`
+- Class: [`Live627\PhpCsFixer\CustomFixers\GlobalNativeNamespaceImportFixer`](../src/GlobalNativeNamespaceImportFixer.php)
+  - `src/GlobalNativeNamespaceImportFixer.php`
 - Test: [`GlobalNativeNamespaceImportFixerTest`](../tests/GlobalNativeNamespaceImportFixerTest.php)
   - `tests/GlobalNativeNamespaceImportFixerTest.php`

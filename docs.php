@@ -303,6 +303,7 @@ foreach ($iterator as $file) {
 		'',
 		$reflection->getFileName(),
 	);
+	$class_path = str_replace(DIRECTORY_SEPARATOR, '/', $class_path);
 
 	$test_path = 'tests/' . $reflection->getShortName() . 'Test.php';
 

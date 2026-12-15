@@ -156,7 +156,7 @@ These examples demonstrate how this fixer interacts with other fixers in an inte
 
 ## References
 
-- Class: [`Live627\PhpCsFixer\CustomFixers\TestMethodDocblockFixer`](../src\TestMethodDocblockFixer.php)
-  - `src\TestMethodDocblockFixer.php`
+- Class: [`Live627\PhpCsFixer\CustomFixers\TestMethodDocblockFixer`](../src/TestMethodDocblockFixer.php)
+  - `src/TestMethodDocblockFixer.php`
 - Test: [`TestMethodDocblockFixerTest`](../tests/TestMethodDocblockFixerTest.php)
   - `tests/TestMethodDocblockFixerTest.php`

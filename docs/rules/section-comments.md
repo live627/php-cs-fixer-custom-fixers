@@ -419,7 +419,7 @@ These examples demonstrate how this fixer interacts with other fixers in an inte
 
 ## References
 
-- Class: [`Live627\PhpCsFixer\CustomFixers\SectionCommentsFixer`](../src\SectionCommentsFixer.php)
-  - `src\SectionCommentsFixer.php`
+- Class: [`Live627\PhpCsFixer\CustomFixers\SectionCommentsFixer`](../src/SectionCommentsFixer.php)
+  - `src/SectionCommentsFixer.php`
 - Test: [`SectionCommentsFixerTest`](../tests/SectionCommentsFixerTest.php)
   - `tests/SectionCommentsFixerTest.php`

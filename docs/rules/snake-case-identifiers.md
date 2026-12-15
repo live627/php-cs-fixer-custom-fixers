@@ -148,7 +148,7 @@ These examples are taken from the fixer's PHPUnit test cases.
 
 ## References
 
-- Class: [`Live627\PhpCsFixer\CustomFixers\SnakeCaseIdentifiersFixer`](../src\SnakeCaseIdentifiersFixer.php)
-  - `src\SnakeCaseIdentifiersFixer.php`
+- Class: [`Live627\PhpCsFixer\CustomFixers\SnakeCaseIdentifiersFixer`](../src/SnakeCaseIdentifiersFixer.php)
+  - `src/SnakeCaseIdentifiersFixer.php`
 - Test: [`SnakeCaseIdentifiersFixerTest`](../tests/SnakeCaseIdentifiersFixerTest.php)
   - `tests/SnakeCaseIdentifiersFixerTest.php`

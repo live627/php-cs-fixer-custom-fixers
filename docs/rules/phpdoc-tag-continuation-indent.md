@@ -154,9 +154,7 @@ These examples demonstrate how this fixer interacts with other fixers in an inte
 ```php
 [
     'phpdoc_align' => true,
-    'Live627/phpdoc_tag_continuation_indent' => [
-        'indent' => 3,
-    ],
+    'Live627/phpdoc_tag_continuation_indent' => true,
 ]
 ```
 
@@ -188,7 +186,7 @@ These examples demonstrate how this fixer interacts with other fixers in an inte
 
 ## References
 
-- Class: [`Live627\PhpCsFixer\CustomFixers\PhpdocTagContinuationIndentFixer`](../src\PhpdocTagContinuationIndentFixer.php)
-  - `src\PhpdocTagContinuationIndentFixer.php`
+- Class: [`Live627\PhpCsFixer\CustomFixers\PhpdocTagContinuationIndentFixer`](../src/PhpdocTagContinuationIndentFixer.php)
+  - `src/PhpdocTagContinuationIndentFixer.php`
 - Test: [`PhpdocTagContinuationIndentFixerTest`](../tests/PhpdocTagContinuationIndentFixerTest.php)
   - `tests/PhpdocTagContinuationIndentFixerTest.php`
