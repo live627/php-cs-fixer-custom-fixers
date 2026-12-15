@@ -215,14 +215,18 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 		$arguments = [];
 		$argument_start = null;
 		$end = null;
-
 		$argument_end = null;
+		$unmatched_question_marks = 0;
 
 		for ($i = $start, $count = $tokens->count(); $i < $count; ++$i) {
 			$token = $tokens[$i];
 			$content = $token->getContent();
 
 			if ($depth === 0 && $content === ')') {
+				if ($unmatched_question_marks > 0) {
+					return null;
+				}
+
 				if ($argument_start !== null) {
 					$arguments[$argument_start] = $argument_end;
 				}
@@ -233,7 +237,7 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 			}
 
 			if ($depth === 0 && $content === ',') {
-				if ($argument_start === null || \count($arguments) >= 2) {
+				if ($unmatched_question_marks > 0 || $argument_start === null || \count($arguments) >= 2) {
 					return null;
 				}
 
@@ -242,6 +246,14 @@ final class ArrayKeyExistsToIssetFixer extends AbstractFixer
 				$argument_end = null;
 
 				continue;
+			}
+
+			if ($depth === 0 && $content === '?') {
+				++$unmatched_question_marks;
+			} elseif ($depth === 0 && $content === ':' && $unmatched_question_marks > 0) {
+				--$unmatched_question_marks;
+			} elseif ($depth === 0 && $token->isGivenKind(T_ELLIPSIS)) {
+				return null;
 			}
 
 			if (!$token->isWhitespace()) {
