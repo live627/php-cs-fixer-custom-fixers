@@ -42,7 +42,7 @@ jobs:
       - name: Enable Xdebug
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.4
+          php-version: 8.6
           coverage: xdebug
 
       - name: PHPUnit
