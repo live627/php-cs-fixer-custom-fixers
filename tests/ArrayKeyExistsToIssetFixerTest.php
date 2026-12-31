@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Live627\PhpCsFixer\CustomFixers\ArrayKeyExistsToIssetFixer;
 use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
-use PHPUnit\Framework\Attributes\{DataProvider, RequiresPhp};
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ArrayKeyExistsToIssetFixerTest extends AbstractFixerTestCase
 {
