@@ -31,6 +31,8 @@ composer require --dev live627/php-cs-fixer-custom-fixers:dev-main
 
 Add the custom fixers to your `.php-cs-fixer.dist.php` configuration file:
 
+<!-- BEGIN AUTO-GENERATED USAGE -->
+
 ```php
 <?php
 
@@ -43,16 +45,22 @@ return $config
     ->registerCustomFixers([
         new Live627\PhpCsFixer\CustomFixers\ArrayKeyExistsToIssetFixer(),
         new Live627\PhpCsFixer\CustomFixers\GlobalNativeNamespaceImportFixer(),
+        new Live627\PhpCsFixer\CustomFixers\PhpdocTagContinuationIndentFixer(),
         new Live627\PhpCsFixer\CustomFixers\SnakeCaseIdentifiersFixer(),
+        new Live627\PhpCsFixer\CustomFixers\TestMethodDocblockFixer(),
         new Live627\PhpCsFixer\CustomFixers\SectionCommentsFixer(),
     ])
     ->setRules([
         'Live627/array_key_exists_to_isset' => true,
         'Live627/global_native_namespace_import' => true,
+        'Live627/phpdoc_tag_continuation_indent' => true,
         'Live627/snake_case_identifiers' => true,
+        'Live627/test_method_docblock' => true,
         'SMF/section_comments' => true,
     ]);
 ```
+
+<!-- END AUTO-GENERATED USAGE -->
 
 Then run PHP-CS-Fixer:
 

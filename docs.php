@@ -330,6 +330,43 @@ usort(
 	static fn(array $a, array $b): int => strcmp($a['name'], $b['name']),
 );
 
+$usage = [];
+$usage[] = '<?php';
+$usage[] = '';
+$usage[] = '$finder = PhpCsFixer\Finder::create()';
+$usage[] = '    ->in(__DIR__);';
+$usage[] = '';
+$usage[] = '$config = new PhpCsFixer\Config();';
+$usage[] = 'return $config';
+$usage[] = '    ->setFinder($finder)';
+$usage[] = '    ->registerCustomFixers([';
+
+foreach ($fixers as $fixer) {
+	$usage[] = '        new ' . $fixer['class'] . '(),';
+}
+
+$usage[] = '    ])';
+$usage[] = '    ->setRules([';
+
+foreach ($fixers as $fixer) {
+	$usage[] = '        ' . var_export($fixer['name'], true) . ' => true,';
+}
+
+$usage[] = '    ]);';
+
+$usage_replacement = implode(
+	"\n",
+	[
+		'<!-- BEGIN AUTO-GENERATED USAGE -->',
+		'',
+		'```php',
+		...$usage,
+		'```',
+		'',
+		'<!-- END AUTO-GENERATED USAGE -->',
+	],
+);
+
 $rules = [];
 
 foreach ($fixers as $fixer) {
@@ -360,6 +397,12 @@ $readme = file_get_contents($readme_file);
 $readme = preg_replace(
 	'/<!-- BEGIN AUTO-GENERATED RULES -->.*?<!-- END AUTO-GENERATED RULES -->/s',
 	$replacement,
+	$readme,
+);
+
+$readme = preg_replace(
+	'/<!-- BEGIN AUTO-GENERATED USAGE -->.*?<!-- END AUTO-GENERATED USAGE -->/s',
+	$usage_replacement,
 	$readme,
 );
 
