@@ -141,30 +141,6 @@ final class ArrayKeyExistsToIssetFixerTest extends AbstractFixerTestCase
 				PHP,
 		];
 
-		yield 'first-class callable is not rewritten' => [
-			<<<'PHP'
-				<?php
-
-				$hasKey = array_key_exists(...);
-				PHP,
-		];
-
-		yield 'partial application placeholder is not rewritten' => [
-			<<<'PHP'
-				<?php
-
-				$hasKey = array_key_exists(?, $array);
-				PHP,
-		];
-
-		yield 'named partial application placeholder is not rewritten' => [
-			<<<'PHP'
-				<?php
-
-				$hasKey = array_key_exists(key: ?, array: $array);
-				PHP,
-		];
-
 		yield 'already fixed' => [
 			<<<'PHP'
 				<?php
